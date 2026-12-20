@@ -452,8 +452,11 @@ body.cover-mode{overflow:hidden}
   .recent-grid{grid-template-columns:1fr 1fr}
   .summary-list{grid-template-columns:1fr 1fr}
   .rehearse-wrap{height:auto} .rail{order:2} .chat-col{min-height:520px;order:1}
-  .span2{grid-column:auto} main{padding:24px 18px 60px} .topbar{padding:0 18px;gap:14px} .brand{min-width:auto}
+  .span2{grid-column:auto} main{padding:24px 18px 60px}
+  .topbar{height:auto;min-height:64px;flex-wrap:wrap;padding:8px 14px;gap:8px 14px} .brand{min-width:auto}
   .brand-text span{display:none} .nav-item{padding:8px 9px;font-size:12.5px}
+  .topbar-right{flex-wrap:wrap;gap:6px}
+  .home-btn{padding:5px 9px;font-size:11px} .engine-badge,.net-badge{padding:5px 9px;font-size:11px}
   .stages{overflow:auto} .stage-line{min-width:8px}
   .set-wrap{grid-template-columns:1fr}
   .set-cover{min-height:0}
