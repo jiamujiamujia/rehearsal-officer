@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>演示预演官 · 评委 Agent 追问训练</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="cover-mode">
+
+<!-- ==================== 全站线条贴图 ==================== -->
+<div class="bg-art" aria-hidden="true">
+  <div class="glow a"></div><div class="glow b"></div><div class="glow c"></div>
+  <svg class="grid" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="bgLine" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#4c63e6" stop-opacity="0"/>
+        <stop offset=".5" stop-color="#4c63e6" stop-opacity=".24"/>
+        <stop offset="1" stop-color="#d98527" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <g stroke="#4c63e6" stroke-opacity=".07" stroke-width="1">
+      <path d="M0 100h1440M0 220h1440M0 340h1440M0 460h1440M0 580h1440M0 700h1440M0 820h1440"/>
+      <path d="M100 0v900M240 0v900M380 0v900M520 0v900M660 0v900M800 0v900M940 0v900M1080 0v900M1220 0v900M1360 0v900"/>
+    </g>
+    <path d="M-40 720C260 700 340 380 640 380S1030 620 1480 300" fill="none" stroke="url(#bgLine)" stroke-width="2"/>
+    <path d="M-40 770C280 760 370 470 680 460S1070 700 1480 390" fill="none" stroke="url(#bgLine)" stroke-width="1.2" stroke-dasharray="8 10"/>
+    <circle cx="640" cy="380" r="5" fill="#4c63e6" fill-opacity=".5"/><circle cx="640" cy="380" r="14" fill="none" stroke="#4c63e6" stroke-opacity=".25"/>
+    <circle cx="1190" cy="480" r="4" fill="#d98527" fill-opacity=".55"/><circle cx="1190" cy="480" r="12" fill="none" stroke="#d98527" stroke-opacity=".25"/>
+    <g fill="#4c63e6" fill-opacity=".12"><circle cx="100" cy="220" r="3"/><circle cx="380" cy="580" r="3"/><circle cx="800" cy="100" r="3"/><circle cx="1080" cy="700" r="3"/><circle cx="1360" cy="340" r="3"/></g>
+  </svg>
+</div>
+
+<!-- ==================== 首页封面 ==================== -->
+<div class="cover in" id="cover">
+  <div class="cover-glow g1"></div><div class="cover-glow g2"></div>
+  <svg class="cover-lines" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="cvLine" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#4c63e6" stop-opacity="0"/>
+        <stop offset=".5" stop-color="#4c63e6" stop-opacity=".42"/>
+        <stop offset="1" stop-color="#d98527" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <g stroke="#4c63e6" stroke-opacity=".08" stroke-width="1">
+      <path d="M0 120h1440M0 240h1440M0 360h1440M0 480h1440M0 600h1440M0 720h1440M0 840h1440"/>
+      <path d="M120 0v900M280 0v900M440 0v900M600 0v900M760 0v900M920 0v900M1080 0v900M1240 0v900M1400 0v900"/>
+    </g>
+    <path d="M-60 640C240 620 330 300 620 300S1010 560 1500 250" fill="none" stroke="url(#cvLine)" stroke-width="1.8"/>
+    <path d="M-60 700C260 690 360 400 660 390S1050 640 1500 340" fill="none" stroke="url(#cvLine)" stroke-width="1.2" stroke-dasharray="7 9"/>
+    <circle cx="620" cy="300" r="5" fill="#4c63e6"/><circle cx="620" cy="300" r="13" fill="none" stroke="#4c63e6" stroke-opacity=".35"/>
+    <circle cx="1180" cy="407" r="4" fill="#d98527"/><circle cx="1180" cy="407" r="11" fill="none" stroke="#d98527" stroke-opacity=".3"/>
+  </svg>
+
+  <div class="cover-inner">
+    <div class="cover-copy">
+      <div class="cover-kicker"><span class="kicker-dot"></span>AI 评委 Agent · 演示答辩训练平台</div>
+      <h1 class="cover-title">演示<span>预演官</span></h1>
+      <div class="cover-en">REHEARSAL <b>OFFICER</b></div>
+      <p class="cover-desc">导入作品与讲稿，让 AI 评委按你的表现连续追问、动态调整难度；<br>结束后给出七维评分、问题清单与改进建议，并留存整场对话。</p>
+      <div class="cover-actions">
+        <button class="btn primary large" id="btnEnter">进入工作台 <span class="arr">→</span></button>
+        <button class="btn ghost large" id="btnCoverReports">报告汇总</button>
+        <button class="btn ghost large" id="btnCoverApi">API 接口</button>
+      </div>
+      <div class="cover-stats">
+        <div><b>3</b><span>个环节<br>导入 · 预演 · 报告</span></div>
+        <div><b>7</b><span>个评分维度<br>加权得出总分</span></div>
+        <div><b>L1–L5</b><span>自适应难度<br>答得好就深挖</span></div>
+      </div>
+    </div>
+
+    <div class="cover-art-wrap" id="coverAuthWrap">
+      <svg class="cover-art cover-art-bg" viewBox="0 0 440 440" aria-hidden="true">
+        <defs>
+          <linearGradient id="artFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4c63e6" stop-opacity=".18"/><stop offset="1" stop-color="#4c63e6" stop-opacity=".02"/></linearGradient>
+          <linearGradient id="artStroke" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4c63e6"/><stop offset="1" stop-color="#8767e8"/></linearGradient>
+        </defs>
+        <circle cx="220" cy="220" r="176" fill="none" stroke="#4c63e6" stroke-opacity=".18" stroke-dasharray="4 9"/>
+        <circle cx="220" cy="220" r="140" fill="none" stroke="#4c63e6" stroke-opacity=".12"/>
+        <rect x="52" y="66" width="238" height="86" rx="16" fill="url(#artFill)" stroke="url(#artStroke)" stroke-width="1.3"/>
+        <circle cx="82" cy="98" r="13" fill="#4c63e6" fill-opacity=".28" stroke="#4c63e6"/>
+        <path d="M78 98l4 4 7-8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        <text x="106" y="103" fill="#243252" font-size="13" font-weight="600">评委 · 第 3 轮追问</text>
+        <path d="M76 128h190M76 140h140" stroke="#7c8bb5" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/>
+        <rect x="150" y="168" width="238" height="70" rx="16" fill="#4c63e6" fill-opacity=".1" stroke="#4c63e6" stroke-opacity=".5" stroke-width="1.3"/>
+        <path d="M176 196h180M176 212h120" stroke="#b9c5fa" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="220" cy="316" r="62" fill="#ffffff" stroke="#d8e1f3"/>
+        <circle cx="220" cy="316" r="52" fill="none" stroke="#4c63e6" stroke-opacity=".16" stroke-width="9"/>
+        <path d="M220 264a52 52 0 1 1-45 78" fill="none" stroke="url(#artStroke)" stroke-width="9" stroke-linecap="round"/>
+        <text x="220" y="320" text-anchor="middle" fill="#243252" font-size="30" font-weight="700">82</text>
+        <text x="220" y="340" text-anchor="middle" fill="#7c8bb5" font-size="10">七维总分</text>
+        <path d="M62 392h316" stroke="#d8e1f3" stroke-width="1"/>
+        <g fill="#4c63e6"><rect x="62" y="398" width="34" height="5" rx="2.5" fill-opacity=".35"/><rect x="106" y="398" width="34" height="5" rx="2.5" fill-opacity=".55"/><rect x="150" y="398" width="34" height="5" rx="2.5" fill-opacity=".8"/><rect x="194" y="398" width="34" height="5" rx="2.5"/><rect x="238" y="398" width="34" height="5" rx="2.5" fill="#d98527"/><rect x="282" y="398" width="34" height="5" rx="2.5" fill-opacity=".6"/><rect x="326" y="398" width="34" height="5" rx="2.5" fill-opacity=".35"/></g>
+        <path d="M300 250l14-14 12 10 18-20" fill="none" stroke="#119c72" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+
+      <div class="auth-card" id="authCard">
+        <div class="auth-head">
+          <span class="auth-kicker">ACCOUNT · 本地账号库</span>
+          <h3 id="authTitle">登录账号</h3>
+          <p class="muted small" id="authDesc">每个账号拥有独立的分析报告与对话记录</p>
+        </div>
+        <div class="auth-tabs" id="authTabs">
+          <button class="auth-tab active" data-mode="login">登录</button>
+          <button class="auth-tab" data-mode="register">注册</button>
+        </div>
+        <div id="authBody"></div>
+        <p class="auth-note" id="authNote">账号与报告保存在本机浏览器中，密码与安保答案均以加盐哈希存储。<br>请始终用同一种打开方式（预览窗口或本地文件）登录，换来源或清除浏览器数据后账号不会互通。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="cover-foot">
+    <span><b>01</b> 导入与设置</span><i></i><span><b>02</b> 对话式预演</span><i></i><span><b>03</b> 报告与留存</span>
+    <span class="cover-foot-right">本地引擎离线可用 · 可选接入其他大模型</span>
+  </div>
+
+  <div class="forgot-corner" id="forgotCorner"><button class="forgot-link" id="btnForgotCorner">忘记密码？</button></div>
+
+  <div class="forgot-panel hidden" id="forgotPanel">
+    <div class="fp-head"><span>找回密码</span><button id="btnForgotClose" title="关闭">×</button></div>
+    <p class="fp-tip">输入账号后，下方会显示你注册时设置的安保题目。</p>
+    <label class="auth-field"><span>账号</span><input id="fUser" type="text" placeholder="你的账号" autocomplete="username"></label>
+    <div class="fq-box" id="fqBox"><span>你的安保问题（题目）</span><b id="fqText">输入账号后显示题目</b></div>
+    <div class="fq-list" id="fqList"></div>
+    <label class="auth-field"><span>问题答案</span><input id="fAnswer" type="text" placeholder="注册时填写的答案"></label>
+    <label class="auth-field"><span>新密码</span><input id="fNewPass" type="password" placeholder="至少 6 位" autocomplete="new-password"></label>
+    <div class="auth-error hidden" id="fErr"></div>
+    <button class="btn primary auth-submit" id="btnForgotReset">重置密码</button>
+    <button class="forgot-back" id="btnForgotBack">返回登录</button>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 24V8h9a5 5 0 0 1 0 10H6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="23" cy="22" r="3.2" fill="currentColor"/></svg></span>
+    <div class="brand-text"><strong>演示预演官</strong><span>Rehearsal Officer</span></div>
+  </div>
+  <nav class="nav" id="nav">
+    <span class="nav-indicator" id="navIndicator"></span>
+    <button class="nav-item active" data-view="workbench">工作台</button>
+    <button class="nav-item" data-view="summary">报告汇总</button>
+    <button class="nav-item" data-view="api">API 接口</button>
+  </nav>
+  <div class="topbar-right">
+    <button class="home-btn" id="btnHome" title="回到首页封面">首页</button>
+    <button class="home-btn" id="btnAbout" title="快速上手、本地数据、版本说明与隐私安全">数据与关于</button>
+    <span class="user-chip hidden" id="userChip"><span class="uc-avatar" id="userAvatar">U</span><b id="userName"></b><button id="btnLogout" title="退出登录">退出</button></span>
+    <button class="engine-badge" id="engineBadge" title="前往 API 接口设置"><span class="dot"></span><span id="engineLabel">本地评审引擎</span></button>
+    <span class="net-badge" id="netBadge" title="网络状态：联网才能调用第三方模型接口"><span class="dot"></span><span id="netLabel">在线</span></span>
+  </div>
+</header>
+<div class="transition-bar" id="transitionBar"></div>
+
+<main id="main">
+
+  <!-- ==================== 工作台 ==================== -->
+  <section class="view active" id="view-workbench">
+
+    <div class="stages" id="stages">
+      <button class="stage active" data-stage="setup"><i>01</i><span>导入与设置</span></button>
+      <span class="stage-line"></span>
+      <button class="stage" data-stage="rehearse"><i>02</i><span>对话式预演</span></button>
+      <span class="stage-line"></span>
+      <button class="stage" data-stage="report"><i>03</i><span>报告与留存</span></button>
+    </div>
+
+    <!-- 阶段 1：导入与设置 -->
+    <div class="stage-view active" id="stage-setup">
+      <div class="page-head"><div><p class="eyebrow">Workbench · Step 01</p><h1>导入作品与讲稿，改好预演设置</h1><p class="muted">讲稿越完整，评委的问题越贴近你真正会被问到的地方。</p></div></div>
+
+      <div class="setup-grid">
+        <div class="card">
+          <div class="card-head"><h3>作品信息</h3><span class="tag">必填</span></div>
+          <label class="field"><span>作品名称</span><input id="fTitle" type="text" placeholder="例如：错题本 · 拍一页就入库" maxlength="60"></label>
+          <label class="field"><span>作品形态</span><select id="fShape"><option>桌面应用</option><option>网页应用</option><option>移动端 APK</option><option>小程序</option><option>其他可安装形态</option></select></label>
+          <label class="field"><span>一句话概述</span><textarea id="fSummary" rows="3" maxlength="300" placeholder="给谁用，解决什么麻烦，AI 在核心流程里做什么"></textarea></label>
+          <div class="field-row">
+            <label class="field"><span>目标用户</span><input id="fTargetUser" type="text" placeholder="每周要交三份课程作业的大二学生" maxlength="80"></label>
+            <label class="field"><span>麻烦时刻</span><input id="fPain" type="text" placeholder="周五晚上发现两个截止日期撞在一起" maxlength="100"></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>讲稿导入</h3><span class="tag">必填</span></div>
+          <div class="import-bar">
+            <button class="btn small ghost" id="btnPickFile">选择 .txt / .md 文件</button>
+            <input type="file" id="fileInput" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden>
+            <span class="muted small" id="fileName">未选择文件</span>
+          </div>
+          <label class="field"><span>讲稿正文（可直接粘贴）</span><textarea id="fScript" rows="11" placeholder="把演示视频要讲的内容整段贴进来…"></textarea></label>
+          <div class="hint-line"><span id="scriptStat">0 字</span><button class="link-btn" id="btnFillDemoScript">载入示例作品与讲稿</button></div>
+        </div>
+      </div>
+
+      <div class="setup-grid">
+        <div class="card">
+          <div class="card-head"><h3>预演配置</h3></div>
+          <div class="field-row">
+            <label class="field"><span>评委人设</span><select id="fPersona"></select></label>
+            <label class="field"><span>起始难度</span><select id="fLevel"></select></label>
+          </div>
+          <label class="field"><span>追问轮数 <em id="roundVal">14</em> 轮</span><input id="fRounds" type="range" min="9" max="24" value="14"></label>
+          <p class="muted small">7 个评分维度各问 2–3 题；评委按你的回答实时调整难度、切入角度与下一题的维度。问满配额或达到轮数自动结束，也可中途手动结束并出报告。</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>本场引擎</h3><button class="link-btn" data-goto-view="api">去 API 接口调整</button></div>
+          <div class="engine-state" id="engineState">
+            <span class="state-dot"></span>
+            <div><strong id="engineStateTitle">本地评审引擎（离线可用）</strong><p class="muted small" id="engineStateDesc">题库 + 讲稿关键词注入 + 启发式评分，断网也能完整走通预演。可在「API 接口」接入其他大模型，用于预演对话或分析对话过程，两者可搭配使用。</p></div>
+          </div>
+          <div class="stage-flow">
+            <span><b>01</b> 导入文件与改设置</span><span class="flow-arrow">→</span>
+            <span><b>02</b> 评委逐轮追问</span><span class="flow-arrow">→</span>
+            <span><b>03</b> 出报告并留存对话</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <div id="setupError" class="inline-error hidden"></div>
+        <button class="btn primary large" id="btnStart">进入对话预演，让评委开始发问</button>
+      </div>
+    </div>
+
+    <!-- 阶段 2：对话式预演 -->
+    <div class="stage-view" id="stage-rehearse">
+      <div class="rehearse-wrap">
+        <aside class="rail">
+          <div class="rail-title">本场预演</div>
+          <div class="rail-work" id="railWork">—</div>
+          <div class="rail-meta"><span>评委</span><strong id="railPersona">—</strong></div>
+          <div class="rail-meta"><span>轮次</span><strong id="railRound">0 / 0</strong></div>
+          <div class="rail-block">
+            <div class="rail-label">当前难度 <strong id="railLevel">L1</strong></div>
+            <div class="level-bar" id="levelBar"></div>
+            <p class="muted tiny" id="levelDesc">—</p>
+          </div>
+          <div class="rail-block">
+            <div class="rail-label">维度覆盖 <strong id="railCover">0 / 7</strong></div>
+            <div class="cover-list" id="coverList"></div>
+          </div>
+          <div class="rail-block">
+            <div class="rail-label">状态反馈</div>
+            <div class="status-line" id="statusLine"><span class="state-dot"></span><span>尚未开始</span></div>
+          </div>
+          <button class="btn ghost full" id="btnEndEarly">结束本场并生成报告</button>
+        </aside>
+
+        <div class="chat-col">
+          <div class="chat-head">
+            <div><strong id="chatTitle">预演尚未开始</strong><span class="muted small" id="chatSub">先在阶段 01 填好讲稿</span></div>
+            <span class="chat-badge" id="chatBadge">等待中</span>
+          </div>
+          <div class="chat-scroll" id="chatScroll"></div>
+          <div class="composer" id="composer">
+            <div class="composer-hint" id="composerHint">评委提问后，在这里作答</div>
+            <textarea id="answerInput" rows="3" placeholder="写下你的回答…（Ctrl + Enter 提交）" disabled></textarea>
+            <div class="composer-bar">
+              <span class="muted small" id="answerStat">0 字</span>
+              <div><button class="btn ghost small" id="btnSkip">这题答不上来，跳过</button><button class="btn primary" id="btnSubmit" disabled>提交回答</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 阶段 3：本次报告与留存 -->
+    <div class="stage-view" id="stage-report">
+      <div id="workReportEmpty"></div>
+      <div id="workReportBody" class="hidden">
+        <div class="page-head"><div><p class="eyebrow">Workbench · Step 03</p><h1>本次预演报告</h1><p class="muted" id="workReportMeta"></p></div><button class="btn ghost" id="btnExportWork">导出 Markdown</button></div>
+        <div class="save-banner"><span class="state-dot"></span><div><strong>本场对话与评价记录已保存到当前账号</strong><p class="muted small">逐轮问题、回答、得分、短评与缺失要点均留存在该账号专属的数据空间，可在「报告汇总」里回看和两两对比。</p></div><button class="btn ghost small" id="btnToggleRecord">查看完整对话记录</button></div>
+        <div id="recordBox" class="record-box hidden"></div>
+        <div class="report-top">
+          <div class="score-card">
+            <div class="score-ring" id="workScoreRing"><div><strong id="workScoreNum">0</strong><span>总分</span></div></div>
+            <p class="muted small">七维加权 · 满分 100</p>
+            <div class="score-grade" id="workScoreGrade">—</div>
+          </div>
+          <div class="dim-card card"><div class="card-head"><h3>维度得分</h3><span class="muted small">未覆盖维度按 0 计入</span></div><div id="workDimScores"></div></div>
+        </div>
+        <div class="report-grid">
+          <div class="card"><div class="card-head"><h3>答得较稳</h3></div><ul class="plain-list" id="workStrengths"></ul></div>
+          <div class="card"><div class="card-head"><h3>主要短板</h3></div><ul class="plain-list" id="workWeaknesses"></ul></div>
+          <div class="card span2"><div class="card-head"><h3>改进建议</h3></div><ul class="suggest-list" id="workSuggestions"></ul></div>
+        </div>
+        <div class="section-head"><h2>问题清单</h2><span class="muted small" id="workQlCount"></span></div>
+        <div class="ql-wrap" id="workQuestionList"></div>
+        <div class="action-bar">
+          <button class="btn ghost" id="btnGoSummary">去报告汇总对比</button>
+          <button class="btn primary" id="btnWorkAgain">再预演一次</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 报告汇总 ==================== -->
+  <section class="view" id="view-summary">
+    <div class="page-head"><div><p class="eyebrow">Reports</p><h1>报告汇总</h1><p class="muted">按应用演示归类，可筛选分数区间，查看、两两对比进步与共性缺点。</p></div>
+      <div class="model-display" id="modelDisplay">
+        <span class="md-kicker">CURRENT MODEL · 当前使用模型</span>
+        <div class="md-main"><span class="md-dot" id="mdDot"></span><b id="modelName">本地模型</b><span class="md-sub" id="modelSub">离线可用 · 本地评审引擎</span></div>
+        <button class="btn small ghost" id="btnAiAnalyze">分析对话过程</button>
+      </div>
+    </div>
+
+    <div class="scope-banner hidden" id="scopeBanner"></div>
+
+    <div class="filter-bar card">
+      <div class="fb-head"><strong>分数筛选</strong><span class="muted small" id="filterStat"></span></div>
+      <div class="fb-row">
+        <label class="field"><span>最低分 ≥</span><input id="fMinScore" type="number" min="0" max="100" placeholder="不限"></label>
+        <label class="field"><span>最高分 ≤（留空即只筛「以上」）</span><input id="fMaxScore" type="number" min="0" max="100" placeholder="不限"></label>
+        <div class="fb-quick" id="filterQuick">
+          <button class="chip active" data-filter="all">全部</button>
+          <button class="chip" data-filter="60">≥ 60</button>
+          <button class="chip" data-filter="75">≥ 75</button>
+          <button class="chip" data-filter="60-80">60–80</button>
+        </div>
+      </div>
+      <p class="muted small" id="filterNote">分类依据：同一作品名称的演示报告归为同一个应用集合。</p>
+    </div>
+
+    <div class="summary-toolbar">
+      <span class="muted small" id="selectHint">勾选两份报告，点「对比选中报告」查看进步与共性缺点</span>
+      <div class="btn-row"><button class="btn ghost small" id="btnClearSel">清除选择</button><button class="btn primary small" id="btnCompare">对比选中报告</button></div>
+    </div>
+    <div id="summaryList"></div>
+
+    <div id="compareBox" class="card compare-box hidden"></div>
+    <div id="aiAnalysisBox" class="card ai-box hidden"></div>
+    <div id="detailBox" class="card detail-box hidden"></div>
+  </section>
+
+  <!-- ==================== API 接口 ==================== -->
+  <section class="view" id="view-api">
+    <div class="page-head"><div><p class="eyebrow">API</p><h1>API 接口调整</h1><p class="muted">接入其他大模型，用于预演对话、分析对话过程，或两者搭配使用；不填也能用本地引擎。</p></div></div>
+
+    <div class="setup-grid api-grid">
+      <div class="card">
+        <div class="card-head"><h3>模型接入配置</h3><span class="tag" id="apiStateTag">未启用</span></div>
+        <label class="field"><span>供应商预设</span><select id="fPreset"></select></label>
+        <label class="field"><span>接口地址（OpenAI 兼容 /chat/completions）</span><input id="fEndpoint" type="text" placeholder="https://…/v1/chat/completions"></label>
+        <label class="field"><span>API Key（仅存本机）</span><input id="fKey" type="password" placeholder="sk-…" autocomplete="off"></label>
+        <label class="field"><span>模型名</span><input id="fModel" type="text" placeholder="gpt-4o-mini"></label>
+        <div class="scope-box">
+          <span class="scope-title">用在哪些环节（可搭配使用）</span>
+          <label class="check"><input type="checkbox" id="fUseChat" checked><span>预演对话：出题与评价由模型生成</span></label>
+          <label class="check"><input type="checkbox" id="fUseAnalysis" checked><span>分析对话过程：报告汇总的 AI 深度分析、自由对话</span></label>
+        </div>
+        <label class="check"><input type="checkbox" id="fEnabled"><span>启用该模型配置</span></label>
+        <div class="btn-row"><button class="btn small primary" id="btnSaveApi">保存配置</button><button class="btn small ghost" id="btnTestApi">测试连接</button><button class="btn small ghost" id="btnClearApi">清除并回到本地引擎</button></div>
+        <p class="muted small" id="apiTestResult"></p>
+        <p class="muted small">接口失败会自动降级本地引擎并提示，已输入内容与问答不会丢失。</p>
+        <p class="muted small">若用 file:// 打开页面，浏览器跨域策略可能拦截第三方接口；可改用本地服务（如 python -m http.server）打开。</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>和模型聊聊</h3><button class="link-btn" id="btnApiClearChat">清空对话</button></div>
+        <p class="muted small">用当前接入的模型自由讨论作品、讲稿或复盘思路；与预演对话、报告分析可搭配使用。</p>
+        <div class="api-chat" id="apiChat"></div>
+        <div class="api-composer">
+          <textarea id="apiInput" rows="3" placeholder="例如：我的讲稿里最难被追问的是哪一段？"></textarea>
+          <div class="btn-row right"><button class="btn primary small" id="btnApiSend">发送</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card api-note">
+      <div class="card-head"><h3>搭配使用说明</h3></div>
+      <div class="stage-flow">
+        <span><b>A</b> 只开「预演对话」</span><span class="flow-arrow">·</span>
+        <span><b>B</b> 只开「分析对话过程」</span><span class="flow-arrow">·</span>
+        <span><b>A + B</b> 模型出题评价 + 模型复盘分析</span>
+      </div>
+      <p class="muted small">两项都不勾选时，等同于本地评审引擎；报告汇总的两两对比、进步与共性缺点分析始终可用，AI 分析是额外的语义化补充。</p>
+    </div>
+  </section>
+
+</main>
+
+<div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
+<div class="modal-mask hidden" id="confirmMask">
+  <div class="modal"><h3 id="confirmTitle">确认</h3><p id="confirmText" class="muted"></p><div class="btn-row right"><button class="btn ghost" id="confirmNo">取消</button><button class="btn danger" id="confirmYes">确认</button></div></div>
+</div>
+
+<!-- 数据与关于：快速上手 / 本地数据 / 版本与收尾 / 隐私与安全 -->
+<div class="about-mask hidden" id="aboutMask">
+  <div class="about-panel" role="dialog" aria-label="数据与关于">
+    <div class="ab-head">
+      <div><span class="ab-kicker">ABOUT · DATA · SECURITY</span><h2>数据与关于</h2></div>
+      <button class="ab-close" id="btnAboutClose" title="关闭">×</button>
+    </div>
+    <div class="ab-tabs" id="abTabs">
+      <button class="ab-tab active" data-tab="guide">快速上手</button>
+      <button class="ab-tab" data-tab="data">本地数据</button>
+      <button class="ab-tab" data-tab="release">版本与收尾</button>
+      <button class="ab-tab" data-tab="privacy">隐私与安全</button>
+    </div>
+    <div class="ab-body" id="abBody"></div>
+  </div>
+</div>
+
+<script src="store.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
